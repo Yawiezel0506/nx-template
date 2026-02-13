@@ -1,0 +1,80 @@
+version: 0.2
+env:
+  git-credential-helper: yes
+phases:
+  install:
+    runtime-versions:
+      nodejs: 22
+    commands:
+      - |
+        rm -rf terraform terraform.zip
+        curl -o terraform.zip https://releases.hashicorp.com/terraform/1.12.2/terraform_1.12.2_linux_amd64.zip
+        unzip -o terraform.zip
+        chmod +x terraform
+        mkdir -p ~/bin
+        mv terraform ~/bin/
+        export PATH="$HOME/bin:$PATH"
+        terraform version
+      - |
+        curl -o jq --ssl-no-revoke -L https://github.com/stedolan/jq/releases/download/jq-1.6/jq-linux64
+        chmod +x jq
+        mv jq /usr/bin/jq || cp jq /usr/bin/jq
+  build:
+    commands:
+      - |
+        export PATH="$HOME/bin:$PATH"
+        echo "Deploying to environment: $ENV (Region: $AWS_DEFAULT_REGION)"
+      - |
+        case "$ENV" in dev) TERRAFORM_ENV="dbs-dev" ;; ppe) TERRAFORM_ENV="ppe" ;; prod) TERRAFORM_ENV="prod" ;; *) TERRAFORM_ENV="$ENV" ;; esac
+        cd cicd/infra/environments/$TERRAFORM_ENV
+      - |
+        export TF_CLI_ARGS="-no-color"
+        terraform init -upgrade
+        terraform plan -out tfplan.binary
+        terraform apply -auto-approve tfplan.binary
+      - |
+        # Force new deployment and wait for ECS services to become stable
+        ECS_CLUSTER="cx-commerce"
+
+        echo "Forcing new deployment for ECS services..."
+        for SERVICE in shopping-cart product-order central; do
+          ECS_SERVICE="commerce-v3-${ENV}-${SERVICE}"
+          echo "Forcing new deployment for $ECS_SERVICE..."
+
+          aws ecs update-service \
+            --cluster "$ECS_CLUSTER" \
+            --service "$ECS_SERVICE" \
+            --force-new-deployment \
+            --region "$AWS_DEFAULT_REGION" > /dev/null
+        done
+
+        echo "Waiting for ECS services to become stable after deployment..."
+        for SERVICE in shopping-cart product-order central; do
+          ECS_SERVICE="commerce-v3-${ENV}-${SERVICE}"
+          echo "Waiting for $ECS_SERVICE to become stable..."
+
+          # Wait for service to stabilize (tasks running and healthy)
+          # This waits until: desired count = running count, all tasks healthy, no deployments in progress
+          if aws ecs wait services-stable \
+            --cluster "$ECS_CLUSTER" \
+            --services "$ECS_SERVICE" \
+            --region "$AWS_DEFAULT_REGION" 2>&1; then
+            echo "✓ $ECS_SERVICE is healthy and stable"
+          else
+            echo "ERROR: Service $ECS_SERVICE failed to become stable"
+            echo "Checking service status..."
+            aws ecs describe-services \
+              --cluster "$ECS_CLUSTER" \
+              --services "$ECS_SERVICE" \
+              --region "$AWS_DEFAULT_REGION" \
+              --query 'services[0].{Status:status,Running:runningCount,Desired:desiredCount,Events:events[0:3]}' \
+              --output json
+            exit 1
+          fi
+        done
+
+        echo "All ECS services are healthy and stable"
+artifacts:
+  files:
+    - '**/*'
+  name: 'commerce-v3-${ENV}-deploy'

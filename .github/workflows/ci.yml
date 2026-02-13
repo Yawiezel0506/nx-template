@@ -1,0 +1,140 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - develop
+      - release
+      - main
+  pull_request:
+    branches:
+      - develop
+      - release
+      - main
+
+jobs:
+  ci-basic:
+    name: Basic CI (Build & Test)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch base branch for NX
+        # NX format:check uses affected calculation internally, which needs the base branch
+        # Always fetch develop as it's the defaultBase in nx.json
+        # For PRs, also fetch the actual base branch
+        run: |
+          git fetch origin develop:develop || git fetch origin develop || true
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            BASE_BRANCH="${{ github.base_ref }}"
+            if [[ -n "$BASE_BRANCH" ]] && [[ "$BASE_BRANCH" != "develop" ]]; then
+              git fetch origin $BASE_BRANCH:$BASE_BRANCH || git fetch origin $BASE_BRANCH || true
+            fi
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript type check
+        run: npx tsc --noEmit --project tsconfig.json
+
+      - name: Build all projects
+        run: npx nx run-many --target=build --all --parallel=3
+
+      - name: Run tests on all projects
+        run: npx nx run-many --target=test --all --parallel=3 --passWithNoTests=true
+        env:
+          # Common environment variables
+          ENV: test
+          LOG_LEVEL: info
+          APP_NAME: commerce-test
+          API_KEY_TABLE_NAME: test-api-keys
+          # API URLs (mock/test values)
+          PRODUCT_CATALOG_URL: http://localhost:3001
+          PRODUCT_INVENTORY_URL: http://localhost:3002
+          CUSTOMER_MNG_URL: http://localhost:3003
+          ACCOUNT_MANAGEMENT_URL: http://localhost:3004
+          RESOURCE_INVENTORY_URL: http://localhost:3005
+          SEQUENCES_API_URL: http://localhost:3006
+          EXIT_POINT_URL: http://localhost:3007
+          TAX_GATEWAY_URL: http://localhost:3010
+          SHOPPING_CART_URL: http://localhost:3011
+          SKIP_TAX_CALCULATION: true
+          API_HOST: localhost
+          # Database (local/test values)
+          LOCAL_MONGODB_URI: mongodb://localhost:27017/test
+          DB_URI_SECRET_NAME: test-db-secret
+          # Redis (test values)
+          REDIS_HOST: localhost
+          REDIS_PORT: 6379
+          # DynamoDB (test values)
+          DYNAMODB_TABLE_NAME: test-events
+          # Kinesis (test values)
+          KINESIS_STREAM_NAME: test-stream
+          # Metrics configuration
+          METRICS_BATCH_SIZE: 10
+          METRICS_FLUSH_INTERVAL_MS: 5000
+          METRICS_MAX_QUEUE_SIZE: 1000
+          # M2M configuration
+          M2M_ISSUER_URL: http://localhost:3008
+          IM2M_CACHE_TTL: 3600
+          # CloudFront (test value)
+          CLOUDFRONT_PUBLIC_KEY_URL: http://localhost:3009
+
+  ci-extended:
+    name: Extended CI (Format & Lint)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch base branch for NX
+        # NX format:check uses affected calculation internally, which needs the base branch
+        # Always fetch develop as it's the defaultBase in nx.json
+        # For PRs, also fetch the actual base branch
+        run: |
+          git fetch origin develop:develop || git fetch origin develop || true
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            BASE_BRANCH="${{ github.base_ref }}"
+            if [[ -n "$BASE_BRANCH" ]] && [[ "$BASE_BRANCH" != "develop" ]]; then
+              git fetch origin $BASE_BRANCH:$BASE_BRANCH || git fetch origin $BASE_BRANCH || true
+            fi
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.5.0
+
+      - name: Check code formatting
+        run: npx nx format:check
+        continue-on-error: true
+
+      - name: Check Terraform formatting
+        run: npm run lint:terraform
+        continue-on-error: true
+
+      - name: Check linting on all projects
+        run: npx nx run-many --target=lint --all --parallel=3
+        continue-on-error: true

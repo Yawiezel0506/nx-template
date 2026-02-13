@@ -1,0 +1,35 @@
+---
+description: Alert when changing Joi, DB schemas, DTOs, or mappers to check if corresponding files need updates
+globs: "**/*.joi.ts,**/*.schema.ts,**/*.mapper.ts,**/dtos/**/*.ts"
+alwaysApply: true
+---
+
+# Schema, DTO, Mapper, and Joi Consistency
+
+## The 4 File Types
+
+When working with entities (ProductOrder, ShoppingCart, CartItem, etc.), there are **4 related file types** that must stay in sync:
+
+1. **Joi Schemas** (`**/contract/request/schemas/*.joi.ts`) - Request validation
+2. **DB Schemas** (`**/db/schemas/*.schema.ts`) - Database structure
+3. **DTOs** (`libs/dtos/src/tmf-*/`) - API contracts
+4. **Mappers** (`**/contract/response/mappers/*.mapper.ts`) - Domain to DTO conversion
+
+## Rule
+
+**When you modify ANY of these 4 file types, check if changes are needed in the other 3:**
+
+- **Field names** must match exactly
+- **Field types** must be compatible
+- **Required/Optional status** must match:
+  - DTO: `required: true/false` ↔ Joi: `.required()`/`.optional()` ↔ Schema: `required: true/false`
+  - TypeScript: `field: Type` vs `field?: Type`
+
+## Quick Check
+
+After modifying one file type, verify the other 3 for the same entity:
+- Same field names?
+- Same types?
+- Same required/optional status?
+
+**If inconsistencies are found, update the corresponding files.**

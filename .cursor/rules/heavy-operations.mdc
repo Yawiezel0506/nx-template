@@ -1,0 +1,19 @@
+---
+description: Rules for heavy operations that require user confirmation
+globs: "**/*"
+alwaysApply: true
+---
+
+# Heavy Operations
+
+**NEVER run heavy operations without asking the user first.**
+
+Heavy operations are any commands that take significant time or resources.
+
+**Examples:**
+- `nx build`, `nx test`, `nx lint`
+- `npm install`, `npm ci`
+- `nx run-many`, `nx affected`
+- Any build, test, or installation command
+
+**Always ask for confirmation before running any heavy operation.**

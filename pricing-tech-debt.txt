@@ -1,0 +1,14 @@
+ShoppingCart:
+- close all TODOs/ partially done
+- PLA output characteristic propagation to product characteristic
+- delete action price calculation
+- price alterations
+- swap difference fees
+
+v: quantity totaling
+v: upfront total price
+v: made pricing engine a common lib
+v: product price
+
+ProductOrder:
+- not started

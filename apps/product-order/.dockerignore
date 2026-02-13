@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+
+# Source code (using dist instead)
+src/
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.vscode/
+.idea/
+
+# Build artifacts (will be copied explicitly)
+dist/
+
+# Test files
+*.spec.ts
+*.test.ts
+*.spec.js
+*.test.js
+jest.config.*
+tsconfig.spec.json
+
+# Terraform deployment files
+deploy/
+
+# Documentation
+*.md
+!README.md
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# Misc
+.DS_Store
+Thumbs.db
+

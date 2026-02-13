@@ -1,0 +1,31 @@
+---
+description: TMF compliance verification requirements for API changes
+globs: "apps/shopping-cart/**/*.ts,apps/product-order/**/*.ts"
+alwaysApply: true
+---
+
+# TMF Compliance
+
+All API endpoints must comply with TMF (TM Forum) specifications. Verify TMF compliance by referencing the relevant files below.
+
+## TMF Documentation Files
+
+### Shopping Cart (TMF663)
+- **Swagger JSON** - Schema definitions: `docs/tmf_files/TMF663_Shopping_Cart_Management_API_v4.0.0_swagger.json`
+- **Specification** - API requirements: `docs/tmf_files/TMF663_Shopping_Cart_Management_API_v4.0.0_specification.md`
+- **Conformance** - Mandatory/optional operations: `docs/tmf_files/TMF663_Shopping_Cart_Management_API_v4.0.0_conformance.md`
+- **Conformance (Extended)** - Extended conformance details: `docs/tmf_files/TMF663_Shopping_Cart_conformance.md`
+- **User Guide** - Usage examples: `docs/tmf_files/TMF663_Shopping_Cart_userguide.md`
+
+### Product Order (TMF622)
+- **Swagger JSON** - Schema definitions: `docs/tmf_files/TMF622_Product_Ordering_Management_API_v4.0.0_swagger.json`
+- **Specification** - API requirements: `docs/tmf_files/TMF622_Product_Ordering_Management_API_v4.0.0_specification.md`
+- **Conformance** - Mandatory/optional operations: `docs/tmf_files/TMF622_Product_Ordering_Management_API_v4.0.0_conformance.md`
+- **Conformance (Extended)** - Extended conformance details: `docs/tmf_files/TMF622_Product_Ordering_conformance.md`
+- **User Guide** - Usage examples: `docs/tmf_files/TMF622_Product_Ordering_userguide.md`
+
+## Rule
+
+**BEFORE making changes** to API endpoints, controllers, DTOs, or services, verify TMF compliance by reading the relevant files above.
+
+**If TMF compliance is unclear**, ask the user before proceeding.

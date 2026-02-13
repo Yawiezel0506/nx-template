@@ -1,0 +1,25 @@
+module "commerce" {
+  source                        = "../../module"
+  group                         = "commerce-v3"
+  env                           = "ppe"
+  cx_env                        = "ppe"
+  dbs_hosted_zone               = "ppe.amdocs-dbs.cloud"
+  cx_hosted_zone                = "ppe.amdocs-connectx.cloud"
+  other_domains_dbs_hosted_zone = "ppe.amdocs-dbs.cloud"
+  other_domains_cx_hosted_zone  = "ppe.amdocs-connectx.cloud"
+  log_level                     = "debug"
+  shopping_cart_service_cpu     = 1024
+  shopping_cart_service_memory  = 2048
+  shopping_cart_retention_log   = 7
+  product_order_service_cpu     = 1024
+  product_order_service_memory  = 2048
+  product_order_retention_log   = 7
+  central_service_cpu           = 1024
+  central_service_memory        = 2048
+  central_retention_log         = 7
+  business_processor_memory     = 256
+  metrics_processor_memory      = 256
+  ecs_init_task_amount          = 1
+  ecs_min_task_amount           = 1
+  ecs_max_task_amount           = 8
+}

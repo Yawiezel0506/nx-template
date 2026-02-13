@@ -1,0 +1,79 @@
+# See https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+
+# compiled output
+dist
+tmp
+out-tsc
+
+# Lambda deployment packages
+*.zip
+
+# dependencies
+node_modules
+
+# IDEs and editors
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# IDE - VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# misc
+/.sass-cache
+/connect.lock
+/coverage
+/libpeerconnection.log
+npm-debug.log
+yarn-error.log
+testem.log
+debug.log
+/typings
+
+# System Files
+.DS_Store
+Thumbs.db
+
+.nx/cache
+.nx/workspace-data
+.cursor/rules/nx-rules.mdc
+.github/instructions/nx.instructions.md
+
+# NX temp/cache directories
+UserswiezelyAppDataLocalTempnx-console-tmp*/
+**/nx-console-tmp*/
+
+deploy_examples/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+graph.json
+# Note: .terraform.lock.hcl should be committed for consistent provider versions
+
+# TMF files - ignore PDFs only, keep markdown and JSON files
+docs/tmf_files/*.pdf
+m2m-token-service-main/
+.env
+performance-results.txt
+
+# Zip files
+*.zip
+
+
+apps/business-processor/debts.txt
+.vscode/tasks.json
+.cursor/plans/
+docs/architecture-diagrams.md
+docs/create-order-from-cart-flow.md

@@ -1,0 +1,25 @@
+module "commerce" {
+  source                        = "../../module"
+  group                         = "commerce-v3"
+  env                           = "prod"
+  cx_env                        = "prod"
+  dbs_hosted_zone               = "amdocs-dbs.com"
+  cx_hosted_zone                = "amdocs-connectx.com"
+  other_domains_dbs_hosted_zone = "amdocs-dbs.com"
+  other_domains_cx_hosted_zone  = "amdocs-connectx.com"
+  log_level                     = "info"
+  shopping_cart_service_cpu     = 2048
+  shopping_cart_service_memory  = 4096
+  shopping_cart_retention_log   = 30
+  product_order_service_cpu     = 2048
+  product_order_service_memory  = 4096
+  product_order_retention_log   = 30
+  central_service_cpu           = 2048
+  central_service_memory        = 4096
+  central_retention_log         = 30
+  business_processor_memory     = 512
+  metrics_processor_memory      = 512
+  ecs_init_task_amount          = 2
+  ecs_min_task_amount           = 2
+  ecs_max_task_amount           = 10
+}

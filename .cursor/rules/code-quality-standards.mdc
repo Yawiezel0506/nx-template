@@ -1,0 +1,114 @@
+---
+description: Standards for code quality, maintainability, dependencies, and file organization
+globs: "**/*"
+alwaysApply: true
+---
+
+# Code Quality & Conventions
+
+## Comments
+
+- **Minimal comments**: Only add comments when absolutely necessary and important
+- **Avoid obvious comments**: Code should be self-documenting - variable names, function names, and structure should be clear
+- **Remove unnecessary comments**: Clean up comments that don't add value:
+  - Don't comment what the code obviously does (e.g., `# Shopping Cart` next to `shopping-cart`)
+  - Don't add section headers for obvious groupings (e.g., `# Deployment`, `# API Gateway`)
+  - Don't repeat information already in variable/function names
+- **When to comment**: Only comment when:
+  - Explaining "why" something is done a certain way (non-obvious business logic or workarounds)
+  - Documenting complex algorithms or non-intuitive solutions
+  - Warning about side effects or important constraints
+  - Explaining AWS-specific configurations that aren't self-evident
+
+## No Over-Engineering
+
+- **Prefer simple solutions** over complex abstractions
+- **Don't create unnecessary layers** or patterns
+- **Use built-in NestJS features** before creating custom solutions
+- Keep code straightforward and maintainable
+- Avoid premature optimization
+
+## TypeScript
+
+- Use strict typing
+- Avoid `any` type - use proper types or `unknown` with type guards
+- Leverage existing DTO classes from `@commerce/dtos`
+- Use type inference where appropriate
+- **Parameter Ordering**: Required parameters must come before optional parameters. TypeScript compiler errors like TS1016 (required parameter after optional) are caught by TypeScript and cannot be auto-fixed by ESLint as parameter reordering requires updating all call sites. Fix these manually by reordering parameters.
+- **Function Syntax**: **ALWAYS prefer ES6 arrow function syntax** over ES5 function declarations for:
+  - Standalone utility functions
+  - Helper functions
+  - Non-class methods
+  - Callback functions
+  - **Exception**: Use regular `function` declarations only when:
+    - Dynamic `this` binding is required (e.g., method decorators that need instance context)
+    - Function hoisting is needed
+    - Exporting top-level functions that need to be hoisted
+- **Loop Syntax**: **Prefer array methods** over `for` loops for iterating collections:
+  - Use `forEach()` for side effects (mutating items, logging, etc.)
+  - Use `map()` for transforming arrays
+  - Use `filter()` for filtering arrays
+  - Use `reduce()` for aggregating values
+  - Use `find()` / `findIndex()` for searching
+  - Use `some()` / `every()` for boolean checks
+  - **Exception**: Use `for...of` or traditional `for` loops only when:
+    - You need `break` / `continue` with complex logic
+    - You need `await` inside the loop (though `Promise.all` with `map` is often better)
+    - Performance is critical and measured to be a bottleneck
+
+## Environment Variables
+
+- **ALWAYS use `requireEnvVariable()` or `getEnvVariable()` from `@commerce/tools`** - NEVER access `process.env` directly
+- **Use `requireEnvVariable(name)`** when the environment variable is required (throws error if missing)
+  - Use in constructors or module initialization for fail-fast behavior
+  - Example: `const port = requireEnvVariable('PORT');`
+- **Use `getEnvVariable(name)`** when the environment variable is optional (returns `undefined` if missing)
+  - Use with default values: `const logLevel = getEnvVariable('LOG_LEVEL') || 'info';`
+  - Example: `const optionalVar = getEnvVariable('OPTIONAL_VAR');`
+- **Do NOT use `process.env['VAR']` or `process.env.VAR` directly** - always use the utility functions
+- **CI Workflow Requirement**: When adding a new environment variable to the codebase, **ALWAYS add it to `.github/workflows/ci.yml`** in the test step's `env` section
+  - Add test/mock values for all environment variables used in tests
+  - This ensures CI tests pass without missing environment variable errors
+  - Use appropriate test values (e.g., `http://localhost:3001` for URLs, `test-value` for strings, `6379` for ports)
+  - Example: If you add `NEW_API_URL`, add `NEW_API_URL: http://localhost:3001` to the CI workflow
+
+## Performance Measurement
+
+- **Always use `PerformanceUtil` from `@commerce/tools` for timing measurements**
+  - Use `PerformanceUtil.mark()` to mark the start of an operation
+  - Use `PerformanceUtil.msFrom(start)` to calculate duration in milliseconds
+  - Provides nanosecond precision using Node.js `process.hrtime.bigint()`
+  - Returns integer milliseconds automatically (no `Math.round()` needed)
+- **Do NOT use `performance.now()` or `Date.now()` for timing measurements**
+- **Exceptions**: `Date.now()` is acceptable for:
+  - Timestamps (absolute time values)
+  - ID generation (e.g., `Date.now().toString(36)`)
+  - Cache expiration times (when comparing with `expiresAt`)
+  - Date calculations (e.g., `new Date(Date.now() + offset)`)
+
+## Dependency Management
+
+- **ALWAYS use `npm install`** to add packages - NEVER manually edit `package.json`
+- **DO NOT specify versions** when installing packages - let npm resolve compatible versions
+- Use `npm i <package-name>` for production dependencies
+- Use `npm i --save-dev <package-name>` for development dependencies
+- **DO NOT** manually add version numbers to package.json
+- **DO NOT** use `^`, `~`, or exact versions when installing
+- Let npm resolve compatible versions automatically
+- After installing packages, verify installation is clean:
+  - No npm warnings about peer dependencies
+  - No vulnerabilities (`npm audit` should show 0 vulnerabilities)
+  - Builds should work correctly
+
+## File Organization
+
+- **Apps**: Located in `apps/` directory, each with `src/app/` structure
+- **Libraries**: Located in `libs/` directory with `src/` and `index.ts` exports
+- **Barrel Exports**: Use `index.ts` files for clean imports in libraries
+- **Test Files**: Co-locate test files (`.spec.ts`) with source files
+- **Path Aliases**: Use `@commerce/*` aliases instead of relative paths for shared code
+- **Relative Imports**: Use relative imports only within the same project/module
+- **Module Boundaries**: Respect NX module boundaries:
+  - Apps can depend on libs
+  - Libs cannot depend on apps
+  - Libs can depend on other libs (respecting tags and constraints)

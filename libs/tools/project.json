@@ -1,0 +1,8 @@
+{
+  "name": "tools",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/tools/src",
+  "projectType": "library",
+  "tags": ["type:library", "scope:shared"],
+  "targets": {}
+}

@@ -1,0 +1,9 @@
+{
+  "name": "connectX-gateway",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/connectX-gateway/src",
+  "projectType": "library",
+  "tags": [],
+  "// targets": "to see all targets run: nx show project connectX-gateway --web",
+  "targets": {}
+}

@@ -1,0 +1,11 @@
+---
+description: Terraform conventions and architecture patterns
+globs: '**/*.tf'
+alwaysApply: true
+---
+
+# Terraform Conventions
+
+**Before making any Terraform changes, use `/terraform` command to review conventions.**
+
+The command provides comprehensive guidance on architecture patterns, resource naming, file organization, and all Terraform conventions.

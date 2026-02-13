@@ -1,0 +1,41 @@
+---
+description: Rules for Git operations - only perform read-only operations unless explicitly requested
+globs: "**/*"
+alwaysApply: true
+---
+
+# Git Operations
+
+## Read-Only Operations (Always Allowed)
+
+- `git status`, `git diff`, `git log`, `git branch`, `git ls-remote`, `git show`
+- Any Git command that doesn't modify the repository
+
+## Destructive Operations (Require Explicit Request)
+
+**MUST NOT** perform unless user explicitly requests:
+- `git add`, `git commit`, `git push`, `git merge`, `git rebase`, `git reset`
+- `git checkout`, `git branch -d`, `git tag`, `git cherry-pick`, `git revert`
+- Any operation that modifies repository state
+
+## Explicit Request Indicators
+
+Only perform destructive operations when user:
+1. Uses a command: `/commit`, `/push`, `/create-pr`, `/sync-develop`
+2. Explicitly asks: "commit these changes", "push to remote", "merge develop"
+3. Says "do it" in context of git operations
+
+## What to Do Instead
+
+When making code changes:
+1. Make the changes
+2. Show changes with `git diff` or `git status`
+3. Wait for explicit instruction to commit/push
+4. Never commit automatically
+
+## Enforcement
+
+- Always err on the side of caution
+- Ask for confirmation for risky operations (force push, reset)
+- Show what will happen before destructive operations
+- Never commit "automatically"

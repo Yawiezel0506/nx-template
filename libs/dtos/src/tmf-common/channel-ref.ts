@@ -1,0 +1,56 @@
+import { ApiProperty } from '@nestjs/swagger';
+
+/**
+ * The channel to which the resource reference to. e.g. channel for selling product offerings, channel for opening a trouble ticket etc..
+ */
+export class ChannelRef {
+  /**
+   * When sub-classing, this defines the super-class
+   */
+  @ApiProperty({
+    description: `When sub-classing, this defines the super-class`,
+    required: false,
+  })
+  '@baseType'?: string;
+  /**
+   * The actual type of the target instance when needed for disambiguation.
+   */
+  @ApiProperty({
+    description: `The actual type of the target instance when needed for disambiguation.`,
+    required: true,
+    default: 'Channel',
+  })
+  '@referredType': string;
+  /**
+   * A URI to a JSON-Schema file that defines additional attributes and relationships
+   */
+  @ApiProperty({
+    description: `A URI to a JSON-Schema file that defines additional attributes and relationships`,
+    required: false,
+  })
+  '@schemaLocation'?: string;
+  /**
+   * When sub-classing, this defines the sub-class Extensible name
+   */
+  @ApiProperty({
+    description: `When sub-classing, this defines the sub-class Extensible name`,
+    required: false,
+    default: 'ChannelRef',
+  })
+  '@type'?: string;
+  /**
+   * Hyperlink reference
+   */
+  @ApiProperty({ description: `Hyperlink reference`, required: true })
+  href: string;
+  /**
+   * unique identifier
+   */
+  @ApiProperty({ description: `unique identifier`, required: true })
+  id: string;
+  /**
+   * Name of the channel.
+   */
+  @ApiProperty({ description: `Name of the channel.`, required: true })
+  name: string;
+}

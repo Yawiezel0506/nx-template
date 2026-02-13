@@ -1,0 +1,40 @@
+---
+description: Conventions for NestJS development and artifact generation
+globs: "**/*"
+alwaysApply: true
+---
+
+# NestJS Conventions
+
+## Module, Controller, Service Creation
+
+- **NEVER manually create** NestJS artifacts (modules, controllers, services, guards, interceptors, filters, pipes, decorators)
+- **ALWAYS use NestJS CLI generators**:
+  - Modules: `nx generate @nestjs/schematics:module <name> --project=<app-name>`
+  - Controllers: `nx generate @nestjs/schematics:controller <name> --project=<app-name>`
+  - Services: `nx generate @nestjs/schematics:service <name> --project=<app-name>`
+  - Guards: `nx generate @nestjs/schematics:guard <name> --project=<app-name>`
+  - Interceptors: `nx generate @nestjs/schematics:interceptor <name> --project=<app-name>`
+  - Filters: `nx generate @nestjs/schematics:filter <name> --project=<app-name>`
+  - Pipes: `nx generate @nestjs/schematics:pipe <name> --project=<app-name>`
+  - Decorators: `nx generate @nestjs/schematics:decorator <name> --project=<app-name>`
+
+## NestJS Architecture
+
+- Follow NestJS conventions:
+  - Modules import other modules
+  - Controllers handle HTTP requests/responses
+  - Services contain business logic
+  - Use dependency injection properly
+- Always specify `--project=<app-name>` when generating NestJS artifacts to ensure they're created in the correct project
+
+## NestJS Generator Commands Reference
+
+- `nx generate @nestjs/schematics:module <name> --project=<app>` - Generate module
+- `nx generate @nestjs/schematics:controller <name> --project=<app>` - Generate controller
+- `nx generate @nestjs/schematics:service <name> --project=<app>` - Generate service
+- `nx generate @nestjs/schematics:guard <name> --project=<app>` - Generate guard
+- `nx generate @nestjs/schematics:interceptor <name> --project=<app>` - Generate interceptor
+- `nx generate @nestjs/schematics:filter <name> --project=<app>` - Generate exception filter
+- `nx generate @nestjs/schematics:pipe <name> --project=<app>` - Generate pipe
+- `nx generate @nestjs/schematics:decorator <name> --project=<app>` - Generate decorator

@@ -1,0 +1,19 @@
+---
+description: Guidelines for managing NX monorepo projects and libraries
+globs: "**/*"
+alwaysApply: true
+---
+
+# NX Monorepo Rules
+
+## Project and Library Generation
+
+**NEVER manually create** project folders in `apps/` or `libs/` directories.
+
+**ALWAYS use commands** for generating projects and libraries:
+
+- **NestJS Applications**: Use `/generate-nest-app` command
+- **Lambda Applications**: Use `/generate-lambda` command
+- **Libraries**: Use `/generate-lib` command
+
+These commands handle generation, configuration standards, and README creation automatically.

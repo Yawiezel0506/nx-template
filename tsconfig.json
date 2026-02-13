@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.base.json",
+  "files": [],
+  "references": [
+    {
+      "path": "./libs/dtos/tsconfig.lib.json"
+    },
+    {
+      "path": "./apps/shopping-cart/tsconfig.app.json"
+    },
+    {
+      "path": "./apps/product-order/tsconfig.app.json"
+    }
+  ]
+}

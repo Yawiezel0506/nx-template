@@ -1,0 +1,47 @@
+---
+description: Automatically check and update documentation files based on chat context at the end of each prompt
+globs: "**/*.md"
+alwaysApply: true
+---
+
+# Auto Documentation Updates
+
+**At the end of every prompt, automatically check and update documentation files based on changes made in the conversation.**
+
+## Rule
+
+After completing the main task, automatically:
+
+1. **Review conversation context** - Identify what changed:
+   - File moves, renames, deletions
+   - New files created
+   - Code structure changes
+   - API changes
+   - Configuration changes
+
+2. **Find relevant documentation**:
+   - Search for `.md` files that reference changed items
+   - Check README files in affected directories
+   - Review architecture/docs files if structure changed
+
+3. **Update documentation**:
+   - Update file paths if files moved
+   - Update examples if APIs changed
+   - Update structure references if reorganized
+   - Keep documentation consistent with code changes
+
+4. **Be concise** - Only update what's necessary, don't over-document
+
+## When to Skip
+
+- No code/structure changes made
+- Only reading/viewing files
+- User explicitly says not to update docs
+
+## Implementation
+
+After completing the main task, if changes were made:
+- Use `grep` to find references to changed items in `.md` files
+- Read relevant documentation files
+- Update outdated references
+- Confirm updates made
